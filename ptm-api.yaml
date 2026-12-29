@@ -147,6 +147,7 @@ paths:
           $ref: '#/components/responses/InternalError'
     delete:
       summary: Delete an activity, if the resource belongs to the user and the activity can be deleted
+      description: An activity referenced by a booking cannot be deleted, but it can be hidden instead.
       operationId: deleteActivity
       tags:
         - activities
@@ -417,11 +418,17 @@ paths:
             format: date
       responses:
         '200':
-          description: The requested analysis result as a string table 
+          description: >-
+            The requested analysis result as a string table. If bookings overlap on
+            any day in the requested period, the entire analysis is replaced by a
+            single error row identifying the date, cause and affected booking IDs.
+            Overlaps outside the requested period do not affect the result.
           content: 
             application/json:
               schema:
                 $ref: '#/components/schemas/Analysis'
+              example:
+                - ["Error", "2026-12-29: Bookings 12 and 15 overlap."]
         '204':
           $ref: '#/components/responses/NoContent'
         '400':
@@ -439,7 +446,7 @@ paths:
 
   /backup:
     get:
-      summary: Create a backup of the bookings of the user
+      summary: Create a backup of the activities and bookings of the user
       operationId: backup
       tags:
         - backup
@@ -447,7 +454,13 @@ paths:
         - BearerAuth: [ ]
       responses:
         '200':
-          description: A backup of the database data as a zipped array of Booking objects
+          description: >-
+            A backup.zip archive containing one entry, backup.json. The JSON object
+            has the form {"version":1,"activities":[...],"bookings":[...]}.
+            It contains all activities, including hidden activities, and bookings
+            of the authenticated user. Entries use the Activity and Booking field
+            names; their archival IDs link bookings to activities. The archive
+            contains no other users' data, Pocket ID data or secrets.
           content:
             application/zip:
               schema:
@@ -461,14 +474,21 @@ paths:
           $ref: '#/components/responses/InternalError'
 
     put:
-      summary: Restore a backup and replace existing bookings for the user
+      summary: Restore a backup and replace existing activities and bookings for the user
       operationId: restore
       tags:
         - backup
       security:
         - BearerAuth: [ ]
       requestBody:
-        description: The data to restore in the database
+        description: >-
+          A backup.zip archive in the format returned by the backup operation.
+          The archive is fully validated, including booking references to activities,
+          before restore. All existing activities and bookings of the authenticated
+          user are replaced atomically by the archive contents; other users are not
+          affected. Internal IDs are remapped as needed and booking references are
+          updated accordingly. Invalid archives, references or resource limit
+          violations result in 400 without partial changes.
         required: true
         content:
           application/zip:
@@ -577,6 +597,9 @@ components:
         $ref: "#/components/schemas/Activity"
 
     Booking:
+      description: >-
+        A booking is limited to one calendar day and cannot cross midnight.
+        An end time of 24:00 marks the end of the booking day, not a booking on the next day.
       type: object
       properties:
         id:
