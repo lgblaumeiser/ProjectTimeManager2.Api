@@ -590,9 +590,9 @@ components:
           type: string
           pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         endtime:
-          description: Time in 24-hour HH:mm format
+          description: Time in 24-hour HH:mm format; 24:00 denotes midnight at the end of the booking day, equivalent to 00:00 on the next day
           type: string
-          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          pattern: '^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$'
         activity:
           type: integer
           format: int64
@@ -611,9 +611,9 @@ components:
           type: string
           pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         endtime:
-          description: Time in 24-hour HH:mm format
+          description: Time in 24-hour HH:mm format; 24:00 denotes midnight at the end of the booking day, equivalent to 00:00 on the next day
           type: string
-          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          pattern: '^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$'
         activity:
           type: integer
           format: int64
@@ -633,9 +633,9 @@ components:
           type: string
           pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         endtime:
-          description: Time in 24-hour HH:mm format
+          description: Time in 24-hour HH:mm format; 24:00 denotes midnight at the end of the booking day, equivalent to 00:00 on the next day
           type: string
-          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          pattern: '^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$'
         activity:
           type: integer
           format: int64
