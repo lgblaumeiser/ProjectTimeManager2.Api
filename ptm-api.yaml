@@ -36,10 +36,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Activities'
-        '204':
-          $ref: '#/components/responses/NoContent'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -68,6 +68,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
           
@@ -94,12 +96,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Activity'
-        '204':
-          $ref: '#/components/responses/NoContent'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -138,6 +140,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
     delete:
@@ -199,12 +203,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Bookings'
-        '204':
-          $ref: '#/components/responses/NoContent'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -236,6 +240,38 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+    put:
+      summary: Add a break to the day by shortening bookings or splitting them
+      operationId: addBreak
+      tags:
+        - bookings
+      security:
+        - BearerAuth: []
+      requestBody:
+        description: The break data to be used in the split, breakstart is mandatory, breaklength is the length in minutes, it defaults to 30 minutes and is optional
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddBreak'
+      responses:
+        '201':
+          description: Break created successfully, returned is the new booking after the break
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Bookings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
   /bookings/{bookingId}:
     get:
       summary: Access a booking, if the resource belongs to the user
@@ -259,12 +295,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Booking'
-        '204':
-          $ref: '#/components/responses/NoContent'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -303,44 +341,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '500':
-          $ref: '#/components/responses/InternalError'
-
-    post:
-      summary: Add a break to the booking by splitting it, i.e., shorten the booking and create a second booking after the break, returns the uri of the created booking
-      operationId: addBreak
-      tags:
-        - bookings
-      security:
-        - BearerAuth: []
-      parameters:
-        - name: bookingId
-          description: id of the requested booking
-          in: path
-          required: true
-          schema:
-            type: integer
-            format: int64
-      requestBody:
-        description: The break data to be used in the split, breakstart is mandatory, breaklength is the length in minutes, it defaults to 30 minutes and is optional
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AddBreak'
-      responses:
-        '201':
-          description: Break created successfully, returned is the new booking after the break
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Bookings'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -416,6 +418,10 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -493,16 +499,18 @@ components:
       description: Resource deleted successfully
     NoContent:
       description: The requested collection is empty
-    Unauthorized:
-      description: User not authorized
     BadRequest:
       description: Bad data given to the request, returns the error message of the server
       content:
         text/plain; charset=utf-8:
           schema:
             type: string
+    Unauthorized:
+      description: User not authorized
     Forbidden:
       description: The requested resource does not belong to the authenticated user
+    NotFound:
+      description: The requested resource was not found
     InternalError:
       description: The request resulted in an unexpected error
       
@@ -622,6 +630,9 @@ components:
       type: object
       required: [ breakstart ]
       properties:
+        breakday:
+          type: string
+          format: date
         breakstart:
           type: string
           format: time
