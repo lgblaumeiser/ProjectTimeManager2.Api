@@ -29,6 +29,7 @@ paths:
           required: false
           schema:
             type: boolean
+            default: false
       responses:
         '200':
           description: List of all activities of the user 
@@ -146,7 +147,7 @@ paths:
           $ref: '#/components/responses/InternalError'
     delete:
       summary: Delete an activity, if the resource belongs to the user and the activity can be deleted
-      operationId: deleteBooking
+      operationId: deleteActivity
       tags:
         - activities
       security:
@@ -168,6 +169,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -237,6 +240,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -256,7 +261,7 @@ paths:
               $ref: '#/components/schemas/AddBreak'
       responses:
         '201':
-          description: Break created successfully, returned is the new booking after the break
+          description: Break created successfully; the affected bookings after applying the break are returned
           content:
             application/json:
               schema:
@@ -370,6 +375,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -390,7 +397,10 @@ paths:
           required: true
           schema:
             type: string
-            format: enum
+            enum:
+              - hours
+              - activities
+              - projects
         - name: startdate
           description: Start day for the analysis, including the given day
           in: query
@@ -547,6 +557,8 @@ components:
     
     ChangeActivityData:
       type: object
+      minProperties: 1
+      additionalProperties: false
       properties:
         projectName:
           type: string
@@ -574,13 +586,16 @@ components:
           type: string
           format: date
         starttime:
+          description: Time in 24-hour HH:mm format
           type: string
-          format: time
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         endtime:
+          description: Time in 24-hour HH:mm format
           type: string
-          format: time
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         activity:
-          type: string
+          type: integer
+          format: int64
         comment:
           type: string
 
@@ -592,11 +607,13 @@ components:
           type: string
           format: date
         starttime:
+          description: Time in 24-hour HH:mm format
           type: string
-          format: time
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         endtime:
+          description: Time in 24-hour HH:mm format
           type: string
-          format: time
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         activity:
           type: integer
           format: int64
@@ -605,16 +622,20 @@ components:
 
     ChangedBookingData:
       type: object
+      minProperties: 1
+      additionalProperties: false
       properties:
         bookingday:
           type: string
           format: date
         starttime:
+          description: Time in 24-hour HH:mm format
           type: string
-          format: time
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         endtime:
+          description: Time in 24-hour HH:mm format
           type: string
-          format: time
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         activity:
           type: integer
           format: int64
@@ -631,11 +652,13 @@ components:
       required: [ breakstart ]
       properties:
         breakday:
+          description: Day for the break; defaults to the current day when omitted
           type: string
           format: date
         breakstart:
+          description: Time in 24-hour HH:mm format
           type: string
-          format: time
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
         breaklength:
           type: integer
           format: int32
